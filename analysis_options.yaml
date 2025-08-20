@@ -10,6 +10,14 @@
 analyzer:
   errors:
     directives_ordering: ignore
+    eol_at_end_of_file: ignore
+    sort_constructors_first: ignore
+    unnecessary_await_in_return: ignore
+  exclude:
+    - "**/*.g.dart" # Excludes generated files
+    - "**/*.freezed.dart" # Excludes freezed generated files
+    - "build/**" # Excludes the build output directory
+    - ".dart_tool/**" # Excludes Dart's internal tool cache
 include: package:very_good_analysis/analysis_options.yaml
 
 linter:

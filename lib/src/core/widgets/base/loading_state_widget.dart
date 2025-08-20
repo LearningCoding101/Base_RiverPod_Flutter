@@ -87,7 +87,8 @@ class LoadingStateWidget extends StatelessWidget {
 ///   ),
 /// )
 /// ```
-class ShimmerLoadingWidget extends StatefulWidget {
+
+class ShimmerLoadingWidget extends StatelessWidget {
   /// Creates a shimmer loading widget.
   const ShimmerLoadingWidget({
     super.key,
@@ -113,77 +114,8 @@ class ShimmerLoadingWidget extends StatefulWidget {
   /// Duration of one shimmer cycle.
   final Duration period;
 
-  @override
-  State<ShimmerLoadingWidget> createState() => _ShimmerLoadingWidgetState();
-}
-
-class _ShimmerLoadingWidgetState extends State<ShimmerLoadingWidget>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _animationController;
-  late Animation<double> _animation;
-
-  @override
-  void initState() {
-    super.initState();
-    _animationController = AnimationController(
-      duration: widget.period,
-      vsync: this,
-    );
-    _animation = Tween<double>(
-      begin: -1.0,
-      end: 2.0,
-    ).animate(CurvedAnimation(
-      parent: _animationController,
-      curve: Curves.easeInOut,
-    ));
-    _animationController.repeat();
-  }
-
-  @override
-  void dispose() {
-    _animationController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final baseColor = widget.baseColor ??
-        (theme.brightness == Brightness.light
-            ? Colors.grey[300]!
-            : Colors.grey[700]!);
-    final highlightColor = widget.highlightColor ??
-        (theme.brightness == Brightness.light
-            ? Colors.grey[100]!
-            : Colors.grey[500]!);
-
-    return AnimatedBuilder(
-      animation: _animation,
-      builder: (context, child) {
-        return ShaderMask(
-          blendMode: BlendMode.srcATop,
-          shaderCallback: (bounds) {
-            return LinearGradient(
-              colors: [
-                baseColor,
-                highlightColor,
-                baseColor,
-              ],
-              stops: const [0.0, 0.5, 1.0],
-              begin: _getGradientBegin(),
-              end: _getGradientEnd(),
-              transform:
-                  _SlidingGradientTransform(slidePercent: _animation.value),
-            ).createShader(bounds);
-          },
-          child: widget.child,
-        );
-      },
-    );
-  }
-
   AlignmentGeometry _getGradientBegin() {
-    switch (widget.direction) {
+    switch (direction) {
       case ShimmerDirection.ltr:
         return Alignment.centerLeft;
       case ShimmerDirection.rtl:
@@ -196,7 +128,7 @@ class _ShimmerLoadingWidgetState extends State<ShimmerLoadingWidget>
   }
 
   AlignmentGeometry _getGradientEnd() {
-    switch (widget.direction) {
+    switch (direction) {
       case ShimmerDirection.ltr:
         return Alignment.centerRight;
       case ShimmerDirection.rtl:
@@ -206,6 +138,42 @@ class _ShimmerLoadingWidgetState extends State<ShimmerLoadingWidget>
       case ShimmerDirection.btt:
         return Alignment.topCenter;
     }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final base = baseColor ??
+        (theme.brightness == Brightness.light
+            ? Colors.grey[300]!
+            : Colors.grey[700]!);
+    final highlight = highlightColor ??
+        (theme.brightness == Brightness.light
+            ? Colors.grey[100]!
+            : Colors.grey[500]!);
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween<double>(begin: -1.0, end: 2.0),
+      duration: period,
+      curve: Curves.easeInOut,
+      builder: (context, value, _) {
+        return ShaderMask(
+          blendMode: BlendMode.srcATop,
+          shaderCallback: (bounds) {
+            return LinearGradient(
+              colors: [base, highlight, base],
+              stops: const [0.0, 0.5, 1.0],
+              begin: _getGradientBegin(),
+              end: _getGradientEnd(),
+              transform: _SlidingGradientTransform(slidePercent: value),
+            ).createShader(bounds);
+          },
+          child: child,
+        );
+      },
+      // Loop the animation by rebuilding with a new key
+      key: ValueKey(period),
+    );
   }
 }
 

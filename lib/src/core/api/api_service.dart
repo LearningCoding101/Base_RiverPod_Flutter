@@ -16,10 +16,14 @@
 // Export core API classes
 export 'api_client.dart';
 export 'api_utils.dart';
+export 'mock_data_handler.dart';
 
 // Export API models
 export 'models/base_request.dart';
 export 'models/base_response.dart';
+
+// Export mock data configuration
+export '../constants/mock_data_config.dart';
 
 // Export Dio types for convenience
 export 'package:dio/dio.dart' show CancelToken, ProgressCallback, DioException;

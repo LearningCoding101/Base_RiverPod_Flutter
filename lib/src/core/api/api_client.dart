@@ -4,7 +4,9 @@ import 'package:dio_curl_logger/dio_curl_logger.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:mobile/src/core/constants/api_constants.dart';
+import 'package:mobile/src/core/constants/mock_data_config.dart';
 import 'package:mobile/src/core/api/models/base_response.dart';
+import 'package:mobile/src/core/api/mock_data_handler.dart';
 
 /// Comprehensive API client utility using Dio with curl-style logging
 ///
@@ -157,6 +159,15 @@ class ApiClient {
     required T Function(Map<String, dynamic>) fromJson,
     CancelToken? cancelToken,
   }) async {
+    // Check if mock data should be used for this endpoint
+    if (MockDataHandler.shouldUseMockData(path)) {
+      if (kDebugMode) {
+        debugPrint('🔄 [MockData] Using mock data for GET $path');
+      }
+      return MockDataHandler.handleMockRequest<T>(path, fromJson);
+    }
+
+    // Otherwise, make a real API call
     try {
       final response = await _dio.get<dynamic>(
         path,
@@ -180,6 +191,16 @@ class ApiClient {
     required T Function(Map<String, dynamic>) fromJson,
     CancelToken? cancelToken,
   }) async {
+    // Check if mock data should be used for this endpoint
+    if (MockDataHandler.shouldUseMockData(path)) {
+      if (kDebugMode) {
+        debugPrint('🔄 [MockData] Using mock data for POST $path');
+        debugPrint('🔄 [MockData] Original request data: $data');
+      }
+      return MockDataHandler.handleMockRequest<T>(path, fromJson);
+    }
+
+    // Otherwise, make a real API call
     try {
       final response = await _dio.post<dynamic>(
         path,
@@ -204,6 +225,16 @@ class ApiClient {
     required T Function(Map<String, dynamic>) fromJson,
     CancelToken? cancelToken,
   }) async {
+    // Check if mock data should be used for this endpoint
+    if (MockDataHandler.shouldUseMockData(path)) {
+      if (kDebugMode) {
+        debugPrint('🔄 [MockData] Using mock data for PUT $path');
+        debugPrint('🔄 [MockData] Original request data: $data');
+      }
+      return MockDataHandler.handleMockRequest<T>(path, fromJson);
+    }
+
+    // Otherwise, make a real API call
     try {
       final response = await _dio.put<dynamic>(
         path,
@@ -228,6 +259,15 @@ class ApiClient {
     required T Function(Map<String, dynamic>) fromJson,
     CancelToken? cancelToken,
   }) async {
+    // Check if mock data should be used for this endpoint
+    if (MockDataHandler.shouldUseMockData(path)) {
+      if (kDebugMode) {
+        debugPrint('🔄 [MockData] Using mock data for DELETE $path');
+      }
+      return MockDataHandler.handleMockRequest<T>(path, fromJson);
+    }
+
+    // Otherwise, make a real API call
     try {
       final response = await _dio.delete<dynamic>(
         path,
@@ -252,6 +292,16 @@ class ApiClient {
     required T Function(Map<String, dynamic>) fromJson,
     CancelToken? cancelToken,
   }) async {
+    // Check if mock data should be used for this endpoint
+    if (MockDataHandler.shouldUseMockData(path)) {
+      if (kDebugMode) {
+        debugPrint('🔄 [MockData] Using mock data for PATCH $path');
+        debugPrint('🔄 [MockData] Original request data: $data');
+      }
+      return MockDataHandler.handleMockRequest<T>(path, fromJson);
+    }
+
+    // Otherwise, make a real API call
     try {
       final response = await _dio.patch<dynamic>(
         path,
